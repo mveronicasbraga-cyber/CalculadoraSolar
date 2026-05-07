@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Solar</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --sol:#F5A623;--sol2:#E8890A;--verde:#1D9E75;--fundo:#FFFDF7;
+    --card:#FFF;--borda:#E8E4D9;--texto:#2C2C2A;--muted:#888780;
+    --radius:14px;
+  }
+  body{background:var(--fundo);font-family:'DM Sans',sans-serif;color:var(--texto);min-height:100vh}
+  .wrap{max-width:700px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .hero{text-align:center;margin-bottom:2.5rem}
+  .hero-icon{font-size:56px;line-height:1;margin-bottom:.75rem}
+  h1{font-family:'Sora',sans-serif;font-size:2rem;font-weight:700;color:#2C2C2A;letter-spacing:-.02em;margin-bottom:.4rem}
+  .subtitle{font-size:1rem;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+  .card-title{font-family:'Sora',sans-serif;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1.1rem;display:flex;align-items:center;gap:6px}
+  .field{margin-bottom:1.1rem}
+  label{display:block;font-size:.875rem;font-weight:500;color:var(--texto);margin-bottom:.4rem}
+  .input-row{display:flex;align-items:center;gap:10px}
+  .prefix{font-size:.9rem;color:var(--muted);font-weight:500;min-width:20px}
+  input[type=number],select{
+    width:100%;padding:.6rem .9rem;border:1.5px solid var(--borda);border-radius:9px;
+    font-size:.95rem;font-family:'DM Sans',sans-serif;color:var(--texto);
+    background:#FAFAF7;outline:none;transition:border-color .15s
+  }
+  input[type=number]:focus,select:focus{border-color:var(--sol);box-shadow:0 0 0 3px rgba(245,166,35,.12)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .slider-wrap{display:flex;align-items:center;gap:12px}
+  input[type=range]{flex:1;accent-color:var(--sol);height:4px;cursor:pointer}
+  .slider-val{font-size:.9rem;font-weight:500;color:var(--texto);min-width:55px;text-align:right}
+  .btn{
+    width:100%;padding:.9rem;border:none;border-radius:11px;
+    background:linear-gradient(135deg,var(--sol),var(--sol2));
+    color:#fff;font-family:'Sora',sans-serif;font-weight:700;font-size:1.05rem;
+    cursor:pointer;letter-spacing:.01em;transition:opacity .15s,transform .1s;
+    display:flex;align-items:center;justify-content:center;gap:8px;margin-top:.5rem
+  }
+  .btn:hover{opacity:.92}
+  .btn:active{transform:scale(.98)}
+  .resultado{display:none}
+  .resultado.show{display:block}
+  .res-header{text-align:center;margin-bottom:1.5rem}
+  .res-header h2{font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:700}
+  .res-header p{font-size:.9rem;color:var(--muted);margin-top:.3rem}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem}
+  .metric{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:1rem;text-align:center}
+  .metric.destaque{background:#FFF8EC;border-color:#F5C97A}
+  .metric.verde{background:#EAF8F2;border-color:#9FE1CB}
+  .m-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.4rem}
+  .m-value{font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:700;color:var(--texto);line-height:1.1}
+  .m-sub{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+  .eco25{background:linear-gradient(135deg,#EAF8F2,#D0F2E5);border:1px solid #9FE1CB;border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+  .eco25 .left{font-size:.9rem;color:#085041;font-weight:500}
+  .eco25 .val{font-family:'Sora',sans-serif;font-size:1.7rem;font-weight:700;color:#085041}
+  .timeline{background:#F7F4EE;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem}
+  .tl-title{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.75rem}
+  .barra-wrap{display:flex;align-items:center;gap:10px;margin-bottom:.55rem}
+  .barra-label{font-size:.8rem;color:var(--muted);min-width:80px}
+  .barra-bg{flex:1;height:8px;background:#E8E4D9;border-radius:99px;overflow:hidden}
+  .barra-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+  .barra-fill.orange{background:linear-gradient(90deg,var(--sol),var(--sol2))}
+  .barra-fill.green{background:linear-gradient(90deg,#1D9E75,#0F6E56)}
+  .barra-num{font-size:.78rem;font-weight:500;color:var(--texto);min-width:90px;text-align:right}
+  .alert-warn{background:#FFF8EC;border:1px solid #FAC775;border-radius:10px;padding:.85rem 1rem;font-size:.82rem;color:#633806;line-height:1.6}
+  .disclaimer{font-size:.75rem;color:var(--muted);text-align:center;margin-top:1rem;line-height:1.6}
+  .novo-btn{display:block;text-align:center;margin-top:1.25rem;font-size:.9rem;color:var(--sol2);cursor:pointer;font-weight:500;text-decoration:underline}
+  @media(max-width:500px){
+    .metrics{grid-template-columns:1fr 1fr}
+    .metric:last-child{grid-column:span 2}
+    .row2{grid-template-columns:1fr}
+    h1{font-size:1.5rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-icon">☀️</div>
+    <h1>Calculadora Solar</h1>
+    <p class="subtitle">Descubra quanto você pode economizar com energia solar</p>
+  </div>
+
+  <div id="form-area">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-bolt" aria-hidden="true"></i> Consumo elétrico</div>
+      <div class="row2">
+        <div class="field">
+          <label>Conta de energia mensal</label>
+          <div class="input-row">
+            <span class="prefix">R$</span>
+            <input type="number" id="conta" min="50" max="99999" value="350" placeholder="350">
+          </div>
+        </div>
+        <div class="field">
+          <label>Consumo mensal (kWh)</label>
+          <input type="number" id="kwh" min="50" max="99999" value="300" placeholder="300">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tarifa de energia (R$/kWh)</label>
+        <div class="slider-wrap">
+          <input type="range" id="tarifa" min="0.5" max="1.5" step="0.01" value="0.85">
+          <span class="slider-val" id="tarifa-val">R$ 0,85</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:3px"><span>R$ 0,50</span><span>R$ 1,50</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-map-pin" aria-hidden="true"></i> Localização e tipo</div>
+      <div class="row2">
+        <div class="field">
+          <label>Região do Brasil</label>
+          <select id="regiao">
+            <option value="1.0">Norte</option>
+            <option value="1.1">Nordeste</option>
+            <option value="0.95">Centro-Oeste</option>
+            <option value="0.85" selected>Sudeste</option>
+            <option value="0.8">Sul</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tipo de instalação</label>
+          <select id="tipo">
+            <option value="1">Residencial</option>
+            <option value="1.2">Comercial</option>
+            <option value="1.5">Industrial</option>
+            <option value="0.9">Rural / Bombeamento</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Eficiência do telhado</label>
+        <div class="slider-wrap">
+          <input type="range" id="efic" min="60" max="100" step="1" value="85">
+          <span class="slider-val" id="efic-val">85%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:3px"><span>60% (sombreado)</span><span>100% (ideal)</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-tool" aria-hidden="true"></i> Instalação</div>
+      <div class="row2">
+        <div class="field">
+          <label>Custo instalação (R$/Wp)</label>
+          <div class="slider-wrap">
+            <input type="range" id="custo_wp" min="3" max="8" step="0.1" value="5.5">
+            <span class="slider-val" id="custo_wp-val">R$ 5,50</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Financiamento</label>
+          <select id="financ">
+            <option value="0">À vista</option>
+            <option value="1">Financiado (60 meses)</option>
+            <option value="2">Financiado (120 meses)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calcular()">
+      <i class="ti ti-solar-panel" aria-hidden="true"></i> Calcular economia
+    </button>
+  </div>
+
+  <div class="resultado" id="resultado">
+    <div class="res-header">
+      <h2>Seu resultado ☀️</h2>
+      <p id="res-desc"></p>
+    </div>
+
+    <div class="metrics">
+      <div class="metric destaque">
+        <div class="m-label">Potência estimada</div>
+        <div class="m-value" id="res-pot"></div>
+        <div class="m-sub">kWp necessários</div>
+      </div>
+      <div class="metric destaque">
+        <div class="m-label">Investimento</div>
+        <div class="m-value" id="res-invest"></div>
+        <div class="m-sub" id="res-invest-sub"></div>
+      </div>
+      <div class="metric verde">
+        <div class="m-label">Payback</div>
+        <div class="m-value" id="res-payback"></div>
+        <div class="m-sub">retorno do invest.</div>
+      </div>
+    </div>
+
+    <div class="eco25">
+      <div class="left">💰 Economia acumulada em <strong>25 anos</strong></div>
+      <div class="val" id="res-eco25"></div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-title">Projeção da economia mensal</div>
+      <div class="barra-wrap">
+        <span class="barra-label">Hoje</span>
+        <div class="barra-bg"><div class="barra-fill orange" id="b1" style="width:0%"></div></div>
+        <span class="barra-num" id="b1v"></span>
+      </div>
+      <div class="barra-wrap">
+        <span class="barra-label">Em 5 anos</span>
+        <div class="barra-bg"><div class="barra-fill orange" id="b2" style="width:0%"></div></div>
+        <span class="barra-num" id="b2v"></span>
+      </div>
+      <div class="barra-wrap">
+        <span class="barra-label">Em 10 anos</span>
+        <div class="barra-bg"><div class="barra-fill green" id="b3" style="width:0%"></div></div>
+        <span class="barra-num" id="b3v"></span>
+      </div>
+      <div class="barra-wrap">
+        <span class="barra-label">Em 25 anos</span>
+        <div class="barra-bg"><div class="barra-fill green" id="b4" style="width:0%"></div></div>
+        <span class="barra-num" id="b4v"></span>
+      </div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:.6rem">*Projeção com reajuste anual de 7% na tarifa de energia</div>
+    </div>
+
+    <div class="alert-warn">
+      <strong>⚡ Estimativa indicativa.</strong> Os valores são baseados em médias regionais. Para um orçamento preciso, consulte um instalador certificado.
+    </div>
+
+    <p class="disclaimer">Degradação média dos painéis: 0,5%/ano · Vida útil estimada: 25–30 anos · Garantia típica: 10–25 anos</p>
+    <span class="novo-btn" onclick="novoCalculo()">← Fazer novo cálculo</span>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  $('tarifa').oninput = () => { $('tarifa-val').textContent = 'R$ ' + parseFloat($('tarifa').value).toFixed(2).replace('.',',') }
+  $('efic').oninput = () => { $('efic-val').textContent = $('efic').value + '%' }
+  $('custo_wp').oninput = () => { $('custo_wp-val').textContent = 'R$ ' + parseFloat($('custo_wp').value).toFixed(2).replace('.',',') }
+
+  function fmt(v){ return 'R$ ' + Math.round(v).toLocaleString('pt-BR') }
+  function fmtk(v){ return (Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}) }
+
+  function calcular(){
+    const conta = parseFloat($('conta').value)||350;
+    const kwh = parseFloat($('kwh').value)||300;
+    const tarifa = parseFloat($('tarifa').value)||0.85;
+    const regiao = parseFloat($('regiao').value);
+    const tipo = parseFloat($('tipo').value);
+    const efic = parseFloat($('efic').value)/100;
+    const custoWp = parseFloat($('custo_wp').value);
+    const financ = parseInt($('financ').value);
+
+    const hsp = 4.5 * regiao;
+    const potFinal = Math.max(0.5, kwh / (hsp * 30 * efic));
+    const potWp = potFinal * 1000;
+    const invest = potWp * custoWp;
+
+    let investLabel = '';
+    if(financ === 0){
+      investLabel = 'À vista';
+    } else if(financ === 1){
+      const p = invest * (0.009 * Math.pow(1.009,60))/(Math.pow(1.009,60)-1);
+      investLabel = fmt(Math.round(p)) + '/mês';
+    } else {
+      const p = invest * (0.009 * Math.pow(1.009,120))/(Math.pow(1.009,120)-1);
+      investLabel = fmt(Math.round(p)) + '/mês';
+    }
+
+    const economiaMensal = conta * 0.9;
+    const paybackMeses = invest / economiaMensal;
+    const paybackAnos = paybackMeses / 12;
+
+    let paybackStr = paybackAnos < 1
+      ? Math.round(paybackMeses) + ' meses'
+      : (Math.round(paybackAnos*10)/10).toLocaleString('pt-BR') + ' anos';
+
+    let eco25 = 0;
+    for(let i=0;i<25;i++){ eco25 += economiaMensal * Math.pow(1.07,i) * 12; }
+
+    $('res-pot').textContent = fmtk(potFinal);
+    $('res-invest').textContent = fmt(invest);
+    $('res-invest-sub').textContent = investLabel;
+    $('res-payback').textContent = paybackStr;
+    $('res-eco25').textContent = fmt(eco25);
+    $('res-desc').textContent = `Sistema de ${fmtk(potFinal)} kWp para consumo de ${kwh} kWh/mês`;
+
+    const ec0 = Math.round(economiaMensal);
+    const ec5 = Math.round(economiaMensal * Math.pow(1.07,5));
+    const ec10 = Math.round(economiaMensal * Math.pow(1.07,10));
+    const ec25 = Math.round(economiaMensal * Math.pow(1.07,25));
+
+    setTimeout(()=>{
+      $('b1').style.width = Math.round(ec0/ec25*100)+'%';
+      $('b2').style.width = Math.round(ec5/ec25*100)+'%';
+      $('b3').style.width = Math.round(ec10/ec25*100)+'%';
+      $('b4').style.width = '100%';
+    }, 80);
+
+    $('b1v').textContent = fmt(ec0)+'/mês';
+    $('b2v').textContent = fmt(ec5)+'/mês';
+    $('b3v').textContent = fmt(ec10)+'/mês';
+    $('b4v').textContent = fmt(ec25)+'/mês';
+
+    $('form-area').style.display='none';
+    $('resultado').classList.add('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function novoCalculo(){
+    $('form-area').style.display='block';
+    $('resultado').classList.remove('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
